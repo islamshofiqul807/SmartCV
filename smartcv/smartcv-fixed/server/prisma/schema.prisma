@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  resumes   Resume[]
+}
+
+model Resume {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String   @default("My CV")
+  templateId String   @default("classic")
+  accentColor String  @default("#7C3AED")
+  isAiEnhanced Boolean @default(false)
+
+  fullName   String   @default("")
+  email      String   @default("")
+  phone      String   @default("")
+  location   String   @default("")
+  linkedin   String   @default("")
+  website    String   @default("")
+  summary    String   @default("")
+
+  experiences  Experience[]
+  educations   Education[]
+  skills       Skill[]
+  projects     Project[]
+  certifications Certification[]
+
+  score      Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Experience {
+  id          String  @id @default(cuid())
+  resumeId    String
+  resume      Resume  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  order       Int     @default(0)
+  jobTitle    String
+  company     String
+  location    String  @default("")
+  startDate   String
+  endDate     String  @default("Present")
+  isCurrent   Boolean @default(false)
+  description String  @default("")
+}
+
+model Education {
+  id         String  @id @default(cuid())
+  resumeId   String
+  resume     Resume  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  order      Int     @default(0)
+  degree     String
+  institution String
+  location   String  @default("")
+  startDate  String
+  endDate    String
+  grade      String  @default("")
+  description String @default("")
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  resumeId String
+  resume   Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  name     String
+  level    String @default("Intermediate")
+  category String @default("Technical")
+}
+
+model Project {
+  id          String @id @default(cuid())
+  resumeId    String
+  resume      Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  order       Int    @default(0)
+  name        String
+  description String @default("")
+  techStack   String @default("")
+  url         String @default("")
+  github      String @default("")
+}
+
+model Certification {
+  id         String @id @default(cuid())
+  resumeId   String
+  resume     Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  name       String
+  issuer     String
+  date       String
+  url        String @default("")
+}
